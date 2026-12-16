@@ -208,6 +208,13 @@ public class ResolvedRecursiveType extends ResolvedType
         return Collections.<ResolvedType>emptyList();
     }
     
+    @Override
+    public Set<ResolvedType> getAllSuperTypes()
+    {
+        ResolvedType actual = actualType(this);
+        return (actual == this) ? super.getAllSuperTypes() : actual.getAllSuperTypes();
+    }
+
     /**
      * Although self-reference itself exposes no supertypes (see {@link #getParentClass()}
      * and {@link #getImplementedInterfaces()}), supertypes are looked up from

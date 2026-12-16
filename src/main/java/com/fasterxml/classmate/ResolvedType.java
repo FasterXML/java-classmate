@@ -178,6 +178,34 @@ public abstract class ResolvedType
     }
 
     /**
+     * Returns all direct and indirect superclasses and interfaces, excluding
+     * this type. As in {@link #findSupertype}, traversal is depth-first,
+     * visiting interfaces in declaration order before the superclass.
+     * Each resolved type appears only at its first encounter.
+     *
+     * @return A new set in traversal order
+     */
+    public Set<ResolvedType> getAllSuperTypes()
+    {
+        Set<ResolvedType> types = new LinkedHashSet<>();
+        _collectSuperTypes(types);
+        return types;
+    }
+
+    private void _collectSuperTypes(Set<ResolvedType> types)
+    {
+        for (ResolvedType iface : getImplementedInterfaces()) {
+            if (types.add(iface)) {
+                iface._collectSuperTypes(types);
+            }
+        }
+        ResolvedType parent = getParentClass();
+        if (parent != null && types.add(parent)) {
+            parent._collectSuperTypes(types);
+        }
+    }
+
+    /**
      * Method for finding super type of this type that has specified type
      * erased signature. If supertype is an interface which is implemented
      * using multiple inheritance paths, preference is given to interfaces
