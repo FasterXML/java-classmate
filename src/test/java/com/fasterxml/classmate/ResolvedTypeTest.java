@@ -4,6 +4,8 @@ import static org.junit.jupiter.api.Assertions.*;
 
 import java.io.Serializable;
 import java.nio.CharBuffer;
+import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 import org.junit.jupiter.api.Test;
@@ -112,6 +114,30 @@ public class ResolvedTypeTest extends BaseTest
         assertEquals(0, type.getMemberMethods().size());
         assertEquals(0, type.getStaticMethods().size());
         assertEquals(0, type.getStaticFields().size());
+    }
+
+    interface Root<T> { }
+    interface Left<T> extends Root<T> { }
+    interface Right extends Root<String> { }
+    static class Parent<T> implements Left<T> { }
+    static class Child extends Parent<String> implements Right { }
+
+    @Test
+    public void testAllSuperTypes()
+    {
+        TypeResolver resolver = new TypeResolver();
+        ResolvedType child = resolver.resolve(Child.class);
+        assertEquals(Arrays.asList(resolver.resolve(Right.class),
+                resolver.resolve(Root.class, String.class),
+                resolver.resolve(Parent.class, String.class),
+                resolver.resolve(Left.class, String.class),
+                resolver.resolve(Object.class)), new ArrayList<>(child.getAllSuperTypes()));
+        assertTrue(resolver.resolve(Object.class).getAllSuperTypes().isEmpty());
+        assertTrue(resolver.resolve(int.class).getAllSuperTypes().isEmpty());
+
+        ResolvedType bar = resolver.resolve(Bar16.class);
+        ResolvedType self = bar.getParentClass().getTypeParameters().get(0);
+        assertEquals(bar.getAllSuperTypes(), self.getAllSuperTypes());
     }
 
     // For [classmate#16]
